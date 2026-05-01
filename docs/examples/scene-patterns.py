@@ -14,6 +14,7 @@ Pattern 4: Client clarifies priorities → advisor gives targeted redlines
 
 Run:
     export GEMINI_API_KEY="AIza..."
+    export BENCHFLOW_MODEL="<provider-model-id>"
     python docs/examples/scene-patterns.py
 """
 
@@ -59,7 +60,7 @@ Between: CloudStack Inc. ("Vendor") and [Client] ("Licensee")
 
 # ── Helpers ─────────────────────────────────────────────────────────
 
-def llm(prompt, model="gemini-3.1-flash-lite"):
+def llm(prompt, model=None):
     """Call Gemini and return text. Handles rate limits gracefully."""
     try:
         import google.generativeai as genai
@@ -70,6 +71,9 @@ def llm(prompt, model="gemini-3.1-flash-lite"):
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if not api_key:
         return "[No API key set]"
+    model = model or os.environ.get("BENCHFLOW_MODEL")
+    if not model:
+        return "[No BENCHFLOW_MODEL set]"
 
     genai.configure(api_key=api_key)
     try:

@@ -20,7 +20,7 @@ In Harbor, this required a FastMCP sidecar container running a simulated-user pe
 
 ```yaml
 task_dir: .ref/terminal-bench-2
-environment: daytona
+environment: docker
 concurrency: 64
 
 scenes:
@@ -28,10 +28,10 @@ scenes:
     roles:
       - name: user
         agent: gemini
-        model: gemini-3.1-flash-lite-preview
+        model: <provider-model-id>
       - name: assistant
         agent: claude-agent-acp
-        model: claude-sonnet-4-6
+        model: <provider-model-id>
     turns:
       - role: user
         prompt: |
@@ -68,8 +68,8 @@ config = TrialConfig(
     scenes=[
         Scene(name="interactive-assist",
               roles=[
-                  Role("user", "gemini", "gemini-3.1-flash-lite-preview"),
-                  Role("assistant", "claude-agent-acp", "claude-sonnet-4-6"),
+                  Role("user", "gemini", "<provider-model-id>"),
+                  Role("assistant", "claude-agent-acp", "<provider-model-id>"),
               ],
               turns=[
                   Turn("user", "You are simulating a user. Read /app/instruction.md..."),
@@ -78,7 +78,7 @@ config = TrialConfig(
                   Turn("assistant", "The user provided additional guidance..."),
               ]),
     ],
-    environment="daytona",
+    environment="docker",
 )
 result = await bf.run(config)
 ```
@@ -104,7 +104,7 @@ A coder agent solves the task, then an independent reviewer agent critiques the 
 
 ```yaml
 task_dir: .ref/terminal-bench-2
-environment: daytona
+environment: docker
 concurrency: 64
 
 scenes:
@@ -112,10 +112,10 @@ scenes:
     roles:
       - name: coder
         agent: gemini
-        model: gemini-3.1-flash-lite-preview
+        model: <provider-model-id>
       - name: reviewer
         agent: gemini
-        model: gemini-3.1-flash-lite-preview
+        model: <provider-model-id>
     turns:
       - role: coder
       - role: reviewer
@@ -142,14 +142,14 @@ config = TrialConfig(
     task_path=Path("tasks/my-task"),
     scenes=[
         Scene(name="solve-and-review",
-              roles=[Role("coder", "gemini", "gemini-3.1-flash-lite-preview")],
+              roles=[Role("coder", "gemini", "<provider-model-id>")],
               turns=[
                   Turn("coder"),
                   Turn("coder", "Call the review_code MCP tool to get feedback, then fix issues."),
               ]),
     ],
-    environment="daytona",
-    pre_agent_hooks=[mcp_reviewer_hook(port=8100, model="gemini-3.1-flash-lite")],
+    environment="docker",
+    pre_agent_hooks=[mcp_reviewer_hook(port=8100, model="<provider-model-id>")],
 )
 result = await bf.run(config)
 ```
@@ -185,7 +185,7 @@ An agent generates a task-specific skill before solving. This is a two-scene tri
 
 ```yaml
 task_dir: .ref/skillsbench/tasks
-environment: daytona
+environment: docker
 concurrency: 64
 
 scenes:
@@ -193,7 +193,7 @@ scenes:
     roles:
       - name: gen
         agent: gemini
-        model: gemini-3.1-flash-lite-preview
+        model: <provider-model-id>
     turns:
       - role: gen
         prompt: |
@@ -205,7 +205,7 @@ scenes:
     roles:
       - name: solver
         agent: gemini
-        model: gemini-3.1-flash-lite-preview
+        model: <provider-model-id>
     turns:
       - role: solver
 ```
@@ -221,13 +221,13 @@ config = TrialConfig(
     task_path=Path("tasks/my-task"),
     scenes=[
         Scene(name="skill-gen",
-              roles=[Role("gen", "gemini", "gemini-3.1-flash-lite-preview")],
+              roles=[Role("gen", "gemini", "<provider-model-id>")],
               turns=[Turn("gen", "Analyze the task and write a skill to /app/generated-skill.md")]),
         Scene(name="solve",
-              roles=[Role("solver", "gemini", "gemini-3.1-flash-lite-preview")],
+              roles=[Role("solver", "gemini", "<provider-model-id>")],
               turns=[Turn("solver")]),  # None prompt = use instruction.md
     ],
-    environment="daytona",
+    environment="docker",
 )
 result = await bf.run(config)
 ```
@@ -253,7 +253,7 @@ The same agent receives multiple prompts in sequence, maintaining full conversat
 
 ```yaml
 task_dir: .ref/terminal-bench-2
-environment: daytona
+environment: docker
 concurrency: 64
 
 scenes:
@@ -261,7 +261,7 @@ scenes:
     roles:
       - name: solver
         agent: gemini
-        model: gemini-3.1-flash-lite-preview
+        model: <provider-model-id>
     turns:
       - role: solver
       - role: solver
@@ -281,14 +281,14 @@ config = TrialConfig(
     task_path=Path("tasks/my-task"),
     scenes=[
         Scene(name="iterative-solve",
-              roles=[Role("solver", "gemini", "gemini-3.1-flash-lite-preview")],
+              roles=[Role("solver", "gemini", "<provider-model-id>")],
               turns=[
                   Turn("solver"),  # instruction.md
                   Turn("solver", "Review your solution. Run tests. Fix issues."),
                   Turn("solver", "Final check: verify every requirement is met."),
               ]),
     ],
-    environment="daytona",
+    environment="docker",
 )
 result = await bf.run(config)
 ```
@@ -315,7 +315,7 @@ Different models fill different roles in the same scene. A cheap model codes, an
 
 ```yaml
 task_dir: .ref/terminal-bench-2
-environment: daytona
+environment: docker
 concurrency: 32
 
 scenes:
@@ -323,10 +323,10 @@ scenes:
     roles:
       - name: coder
         agent: gemini
-        model: gemini-3.1-flash-lite-preview
+        model: <provider-model-id>
       - name: reviewer
         agent: claude-agent-acp
-        model: claude-sonnet-4-6
+        model: <provider-model-id>
     turns:
       - role: coder
       - role: reviewer
@@ -351,8 +351,8 @@ config = TrialConfig(
     scenes=[
         Scene(name="cross-model-review",
               roles=[
-                  Role("coder", "gemini", "gemini-3.1-flash-lite-preview"),
-                  Role("reviewer", "claude-agent-acp", "claude-sonnet-4-6"),
+                  Role("coder", "gemini", "<provider-model-id>"),
+                  Role("reviewer", "claude-agent-acp", "<provider-model-id>"),
               ],
               turns=[
                   Turn("coder"),
@@ -360,7 +360,7 @@ config = TrialConfig(
                   Turn("coder", "Address the reviewer's feedback."),
               ]),
     ],
-    environment="daytona",
+    environment="docker",
 )
 result = await bf.run(config)
 ```
@@ -371,10 +371,10 @@ The cross-model pattern lets you sweep the reviewer axis independently:
 
 | Variant | Coder | Reviewer | Question |
 |---------|-------|----------|----------|
-| Self-review | gemini-flash | gemini-flash | Does same-model review help? |
-| Cross-model | gemini-flash | claude-sonnet | Does a different model catch different bugs? |
-| Strong reviewer | gemini-flash | claude-opus | Does a stronger reviewer help a weaker coder? |
-| Weak reviewer | claude-opus | gemini-flash | Does a weaker reviewer hurt a stronger coder? |
+| Self-review | <provider-model-id> | <provider-model-id> | Does same-model review help? |
+| Cross-model | <provider-model-id> | <provider-model-id> | Does a different model catch different bugs? |
+| Strong reviewer | <provider-model-id> | claude-opus | Does a stronger reviewer help a weaker coder? |
+| Weak reviewer | claude-opus | <provider-model-id> | Does a weaker reviewer hurt a stronger coder? |
 
 Each variant is just a different YAML file -- same task folder, same verifier, different role configurations. This enables controlled experiments on the marginal value of reviewer quality.
 
@@ -397,8 +397,8 @@ services = [SERVICES["gmail"], SERVICES["gcal"], SERVICES["slack"]]
 
 config = TrialConfig(
     task_path=Path("tasks/schedule-meeting-from-email"),
-    scenes=[Scene.single(agent="gemini", model="gemini-3.1-flash-lite-preview")],
-    environment="daytona",
+    scenes=[Scene.single(agent="gemini", model="<provider-model-id>")],
+    environment="docker",
     pre_agent_hooks=build_service_hooks(services),
 )
 result = await bf.run(config)

@@ -53,6 +53,11 @@ calls `ensure_tasks("skillsbench")`, which clones
 the `main` branch into `.ref/skillsbench/tasks` when the local task cache is
 missing.
 
+For a quick preflight before a full SkillsBench run, use the env-driven smoke
+matrix at [`benchmarks/scripts/skillsbench_smoke.py`](./benchmarks/scripts/skillsbench_smoke.py).
+It runs one SkillsBench task with and without skills and writes a local
+`summary.json`.
+
 SkillsBench itself sources BenchFlow from GitHub `main` in its
 [`pyproject.toml`](https://github.com/benchflow-ai/skillsbench/blob/main/pyproject.toml).
 After a BenchFlow change lands, run `uv lock --upgrade-package benchflow` in

@@ -8,10 +8,12 @@ They live under `docs/examples/` so examples and docs move together.
 Use `bench run` for one task:
 
 ```bash
+export BENCHFLOW_MODEL=<provider-model-id>
+
 bench run .ref/terminal-bench-2/regex-log \
-  --agent gemini \
-  --model gemini-3.1-flash-lite-preview \
-  --backend daytona
+  --agent <agent-harness> \
+  --model "$BENCHFLOW_MODEL" \
+  --backend docker
 ```
 
 Backends are `docker`, `daytona`, and `modal`.
@@ -23,9 +25,9 @@ nudge. The docs use `BENCHFLOW_SKILL_NUDGE=name` as the default recommendation:
 
 ```bash
 bench run tasks/my-task \
-  --agent gemini \
-  --model gemini-3.1-flash-lite-preview \
-  --backend daytona \
+  --agent <agent-harness> \
+  --model "$BENCHFLOW_MODEL" \
+  --backend docker \
   --skills-dir tasks/my-task/environment/skills \
   --ae BENCHFLOW_SKILL_NUDGE=name
 ```

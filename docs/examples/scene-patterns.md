@@ -22,7 +22,7 @@ One agent reviews the contract in a single pass.
 ```yaml
 scenes:
   - name: review
-    roles: [{name: reviewer, agent: gemini, model: gemini-3.1-flash-lite-preview}]
+    roles: [{name: reviewer, agent: gemini, model: <provider-model-id>}]
     turns: [{role: reviewer}]
 ```
 
@@ -37,7 +37,7 @@ Same agent gets a second turn to re-examine for compound risks.
 ```yaml
 scenes:
   - name: self-review
-    roles: [{name: reviewer, agent: gemini, model: gemini-3.1-flash-lite-preview}]
+    roles: [{name: reviewer, agent: gemini, model: <provider-model-id>}]
     turns:
       - {role: reviewer}
       - {role: reviewer, prompt: "Re-examine for compound risks — combinations of clauses that together create a worse situation than any single clause alone."}
@@ -56,8 +56,8 @@ Two roles with different expertise — a legal reviewer focuses on liability, a 
 scenes:
   - name: specialist-review
     roles:
-      - {name: legal, agent: gemini, model: gemini-3.1-flash-lite-preview}
-      - {name: commercial, agent: gemini, model: gemini-3.1-flash-lite-preview}
+      - {name: legal, agent: gemini, model: <provider-model-id>}
+      - {name: commercial, agent: gemini, model: <provider-model-id>}
     turns:
       - {role: legal}
       - {role: commercial}
@@ -77,8 +77,8 @@ The client shares context and priorities, the advisor tailors recommendations. G
 scenes:
   - name: consultation
     roles:
-      - {name: client, agent: gemini, model: gemini-3.1-flash-lite-preview}
-      - {name: advisor, agent: gemini, model: gemini-3.1-flash-lite-preview}
+      - {name: client, agent: gemini, model: <provider-model-id>}
+      - {name: advisor, agent: gemini, model: <provider-model-id>}
     turns:
       - {role: client}
       - {role: advisor}

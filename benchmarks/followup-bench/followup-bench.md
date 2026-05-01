@@ -39,10 +39,10 @@ from pathlib import Path
 result = await run_followup_task(
     task_path=Path(".ref/terminal-bench-2/tasks/some-task"),
     coder_agent="gemini",
-    coder_model="gemini-3.1-flash-lite-preview",
+    coder_model="<provider-model-id>",
     reviewer_agent="gemini",
-    reviewer_model="gemini-3-pro-preview",
-    environment="daytona",
+    reviewer_model="<provider-model-id>",
+    environment="docker",
 )
 print(f"Rounds: {result.n_rounds}, Messages: {len(result.messages)}")
 ```

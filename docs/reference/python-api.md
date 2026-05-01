@@ -14,7 +14,7 @@ uv tool install benchflow
 import asyncio
 import benchflow as bf
 
-result = asyncio.run(bf.run("gemini", task_path="tasks/my-task", model="gemini-3.1-flash-lite-preview"))
+result = asyncio.run(bf.run("gemini", task_path="tasks/my-task", model="<provider-model-id>"))
 
 print(f"Reward: {result.rewards}")
 print(f"Tool calls: {result.n_tool_calls}")
@@ -34,8 +34,8 @@ from benchflow.trial import TrialConfig, Scene, Role, Turn
 # Single-agent (simplest)
 config = TrialConfig(
     task_path=Path("tasks/my-task"),
-    scenes=[Scene.single(agent="gemini", model="gemini-3.1-flash-lite-preview")],
-    environment="daytona",
+    scenes=[Scene.single(agent="gemini", model="<provider-model-id>")],
+    environment="docker",
     sandbox_setup_timeout=120,
 )
 
@@ -43,12 +43,12 @@ config = TrialConfig(
 config = TrialConfig(
     task_path=Path("tasks/my-task"),
     scenes=[
-        Scene(name="prep", roles=[Role("gen", "gemini", "gemini-3.1-flash-lite-preview")],
+        Scene(name="prep", roles=[Role("gen", "gemini", "<provider-model-id>")],
               turns=[Turn("gen", "Generate a skill for this task...")]),
-        Scene(name="solve", roles=[Role("solver", "gemini", "gemini-3.1-flash-lite-preview")],
+        Scene(name="solve", roles=[Role("solver", "gemini", "<provider-model-id>")],
               turns=[Turn("solver")]),
     ],
-    environment="daytona",
+    environment="docker",
     sandbox_setup_timeout=120,
 )
 ```
@@ -62,7 +62,7 @@ One interaction region — roles take turns executing prompts.
 
 ```python
 # Single-role shortcut
-scene = Scene.single(agent="gemini", model="gemini-3.1-flash-lite-preview")
+scene = Scene.single(agent="gemini", model="<provider-model-id>")
 
 # Multi-role with turn order (coder-reviewer pattern)
 # Agents communicate via outbox: write /app/.outbox/{recipient}.json
@@ -70,8 +70,8 @@ scene = Scene.single(agent="gemini", model="gemini-3.1-flash-lite-preview")
 scene = Scene(
     name="coder-reviewer",
     roles=[
-        Role("coder", "gemini", "gemini-3.1-flash-lite-preview"),
-        Role("reviewer", "gemini", "gemini-3.1-flash-lite-preview"),
+        Role("coder", "gemini", "<provider-model-id>"),
+        Role("reviewer", "gemini", "<provider-model-id>"),
     ],
     turns=[
         Turn("coder"),                    # None prompt = instruction.md
@@ -113,8 +113,8 @@ Runtime-level configuration for the `Agent + Environment` execution path.
 from benchflow.runtime import Agent, Environment, Runtime, RuntimeConfig
 
 config = RuntimeConfig(sandbox_setup_timeout=300)
-agent = Agent("gemini", model="gemini-3.1-flash-lite-preview")
-env = Environment.from_task("tasks/X", backend="daytona")
+agent = Agent("gemini", model="<provider-model-id>")
+env = Environment.from_task("tasks/X", backend="docker")
 runtime = Runtime(env, agent, config=config)
 result = await runtime.execute()
 ```
@@ -130,8 +130,8 @@ import benchflow as bf
 result = await bf.run(config)
 
 # 2. Agent + Environment (0.3 style)
-agent = bf.Agent("gemini", model="gemini-3.1-flash-lite-preview")
-env = bf.Environment.from_task("tasks/X", backend="daytona")
+agent = bf.Agent("gemini", model="<provider-model-id>")
+env = bf.Environment.from_task("tasks/X", backend="docker")
 runtime_config = bf.RuntimeConfig(sandbox_setup_timeout=300)
 result = await bf.run(agent, env, runtime_config)
 
@@ -139,7 +139,7 @@ result = await bf.run(agent, env, runtime_config)
 result = await bf.run(
     "gemini",
     task_path="tasks/X",
-    model="gemini-3.1-flash-lite-preview",
+    model="<provider-model-id>",
     config=bf.RuntimeConfig(sandbox_setup_timeout=300),
 )
 ```
@@ -199,7 +199,7 @@ config = TrialConfig(
             Turn("coder", "Read feedback and fix."),
         ],
     )],
-    environment="daytona",
+    environment="docker",
 )
 ```
 
@@ -216,7 +216,7 @@ config = TrialConfig(
               roles=[Role("solver", "gemini", "flash")],
               turns=[Turn("solver")]),
     ],
-    environment="daytona",
+    environment="docker",
 )
 ```
 
@@ -245,10 +245,10 @@ def user(round: int, instruction: str, rr: RoundResult | None) -> str | None:
 
 config = TrialConfig(
     task_path=Path("tasks/my-task"),
-    scenes=[Scene.single(agent="gemini", model="gemini-3.1-flash-lite-preview")],
+    scenes=[Scene.single(agent="gemini", model="<provider-model-id>")],
     user=FunctionUser(user),
     max_user_rounds=3,
-    environment="daytona",
+    environment="docker",
 )
 result = await bf.run(config)
 ```

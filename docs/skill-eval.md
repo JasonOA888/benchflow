@@ -36,7 +36,7 @@ my-skill/
   "skill_name": "my-skill",
   "defaults": {
     "timeout_sec": 300,
-    "judge_model": "claude-haiku-4-5-20251001"
+    "judge_model": "<provider-model-id>"
   },
   "cases": [
     {
@@ -86,7 +86,7 @@ Skill eval: my-skill (1 cases)
 | `version` | string | No | Schema version (default: "1") |
 | `skill_name` | string | No | Skill name (auto-detected from SKILL.md) |
 | `defaults.timeout_sec` | int | No | Per-task timeout in seconds (default: 300) |
-| `defaults.judge_model` | string | No | Model for LLM judge (default: claude-haiku-4-5-20251001) |
+| `defaults.judge_model` | string | No | Model for LLM judge (default: <provider-model-id>) |
 
 ### Case fields
 
@@ -214,7 +214,7 @@ Write `gws-skill/evals/evals.json`:
   "version": "1",
   "defaults": {
     "timeout_sec": 300,
-    "judge_model": "claude-haiku-4-5-20251001"
+    "judge_model": "<provider-model-id>"
   },
   "cases": [
     {
@@ -315,7 +315,7 @@ evolve the skill text based on failure patterns.
 │                                              └────────────────┘  │
 │                                                                  │
 │  ┌─────────────────────────────────────────────────────────┐    │
-│  │ LLM Judge (claude-haiku-4-5)                            │    │
+│  │ LLM Judge (<provider-model-id>)                            │    │
 │  │ Reads: trajectory + case.json (ground_truth, rubric)    │    │
 │  │ Writes: /logs/verifier/reward.txt (0.0-1.0)            │    │
 │  └─────────────────────────────────────────────────────────┘    │

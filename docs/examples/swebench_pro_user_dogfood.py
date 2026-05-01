@@ -10,8 +10,8 @@ The user:
   Stops when reward >= 1.0 or max_user_rounds hit.
 
 Usage:
-    GEMINI_API_KEY=... python docs/examples/swebench_pro_user_dogfood.py
-    GEMINI_API_KEY=... python docs/examples/swebench_pro_user_dogfood.py --task openlibrary
+    BENCHFLOW_MODEL=<provider-model-id> python docs/examples/swebench_pro_user_dogfood.py
+    BENCHFLOW_MODEL=<provider-model-id> python docs/examples/swebench_pro_user_dogfood.py --task openlibrary
 
 Tasks available (oracle-validated 5/5 on 2026-04-24):
     ansible, flipt, openlibrary, navidrome, qutebrowser
@@ -20,6 +20,7 @@ Tasks available (oracle-validated 5/5 on 2026-04-24):
 import argparse
 import asyncio
 import logging
+import os
 from pathlib import Path
 
 import benchflow as bf
@@ -93,10 +94,12 @@ async def main():
         help="Which SWE-bench Pro task to run",
     )
     parser.add_argument("--agent", default="gemini")
-    parser.add_argument("--model", default="gemini-3.1-pro-preview")
-    parser.add_argument("--backend", default="daytona")
+    parser.add_argument("--model", default=os.environ.get("BENCHFLOW_MODEL"))
+    parser.add_argument("--backend", default="docker")
     parser.add_argument("--max-rounds", type=int, default=3)
     args = parser.parse_args()
+    if not args.model:
+        parser.error("provide --model or set BENCHFLOW_MODEL")
 
     task_dir = SWEBENCH_PRO_TASKS[args.task]
     task_path = Path(".ref/swebenchpro") / task_dir

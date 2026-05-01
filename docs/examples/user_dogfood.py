@@ -6,11 +6,12 @@ Demonstrates the BaseUser abstraction — a FunctionUser that:
   Stops when tests pass or max_rounds hit.
 
 Usage:
-    GEMINI_API_KEY=... python docs/examples/user_dogfood.py
+    BENCHFLOW_MODEL=<provider-model-id> python docs/examples/user_dogfood.py
 """
 
 import asyncio
 import logging
+import os
 from pathlib import Path
 
 import benchflow as bf
@@ -54,6 +55,11 @@ def progressive_user(
 
 
 async def main():
+    model = os.environ.get("BENCHFLOW_MODEL")
+    if not model:
+        print("Set BENCHFLOW_MODEL to the provider model ID for this run.")
+        return
+
     task_path = Path(".ref/terminal-bench-2/regex-log")
     if not task_path.exists():
         print(f"Task not found at {task_path}")
@@ -61,14 +67,14 @@ async def main():
 
     config = TrialConfig(
         task_path=task_path,
-        scenes=[Scene.single(agent="gemini", model="gemini-2.5-flash")],
-        environment="daytona",
+        scenes=[Scene.single(agent="gemini", model=model)],
+        environment="docker",
         user=FunctionUser(progressive_user),
         max_user_rounds=4,
     )
 
     print("Running progressive-disclosure trial on regex-log...")
-    print("  Agent: gemini/flash")
+    print("  Agent: gemini")
     print(f"  Max rounds: {config.max_user_rounds}")
     print(f"  Environment: {config.environment}")
     print()

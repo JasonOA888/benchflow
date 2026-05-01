@@ -12,15 +12,16 @@ filesystem. The Scene scheduler manages turn-taking and outbox routing.
 Usage:
     python -m benchmarks.followup_bench.runner \
         --task-dir .ref/terminal-bench-2/tasks/some-task \
-        --coder gemini --coder-model gemini-3.1-flash-lite-preview \
-        --reviewer gemini --reviewer-model gemini-3-pro-preview \
-        --env daytona
+        --coder <agent-harness> --coder-model <provider-model-id> \
+        --reviewer <agent-harness> --reviewer-model <provider-model-id> \
+        --env docker
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -106,10 +107,10 @@ async def _role_runner(env, role: Role, prompt: str) -> None:
 async def run_followup_task(
     task_path: Path,
     coder_agent: str = "gemini",
-    coder_model: str = "gemini-3.1-flash-lite-preview",
+    coder_model: str = "",
     reviewer_agent: str = "gemini",
-    reviewer_model: str = "gemini-3-pro-preview",
-    environment: str = "daytona",
+    reviewer_model: str = "",
+    environment: str = "docker",
 ) -> FollowupResult:
     """Run one task with the coder→reviewer→coder Scene flow in a shared sandbox."""
     scene = Scene(
@@ -156,11 +157,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run followup-bench on a single task")
     parser.add_argument("--task-dir", type=Path, required=True)
     parser.add_argument("--coder", default="gemini")
-    parser.add_argument("--coder-model", default="gemini-3.1-flash-lite-preview")
+    parser.add_argument("--coder-model", default=os.environ.get("BENCHFLOW_CODER_MODEL") or os.environ.get("BENCHFLOW_MODEL"))
     parser.add_argument("--reviewer", default="gemini")
-    parser.add_argument("--reviewer-model", default="gemini-3-pro-preview")
-    parser.add_argument("--env", default="daytona")
+    parser.add_argument("--reviewer-model", default=os.environ.get("BENCHFLOW_REVIEWER_MODEL") or os.environ.get("BENCHFLOW_MODEL"))
+    parser.add_argument("--env", default="docker")
     args = parser.parse_args()
+    if not args.coder_model:
+        parser.error("provide --coder-model or set BENCHFLOW_CODER_MODEL/BENCHFLOW_MODEL")
+    if not args.reviewer_model:
+        parser.error("provide --reviewer-model or set BENCHFLOW_REVIEWER_MODEL/BENCHFLOW_MODEL")
 
     result = asyncio.run(run_followup_task(
         task_path=args.task_dir,

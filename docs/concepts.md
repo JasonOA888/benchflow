@@ -50,8 +50,8 @@ from pathlib import Path
 
 config = TrialConfig(
     task_path=Path("tasks/regex-log"),
-    scenes=[Scene.single(agent="gemini", model="gemini-3.1-pro-preview")],
-    environment="daytona",
+    scenes=[Scene.single(agent="gemini", model="<provider-model-id>")],
+    environment="docker",
 )
 result = await bf.run(config)   # full lifecycle
 print(result.rewards)            # {'reward': 1.0}
@@ -72,8 +72,8 @@ Single-agent runs are a Scene with one Role and one Turn. Multi-agent patterns (
 Scene(
     name="review-loop",
     roles=[
-        Role(name="coder",    agent="opencode", model="anthropic/claude-sonnet-4-6"),
-        Role(name="reviewer", agent="gemini",   model="gemini-3.1-pro-preview"),
+        Role(name="coder",    agent="opencode", model="<provider-model-id>"),
+        Role(name="reviewer", agent="gemini",   model="<provider-model-id>"),
     ],
     turns=[
         Turn(role="coder"),

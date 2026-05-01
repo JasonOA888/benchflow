@@ -59,7 +59,7 @@ In 0.4+, models-as-skills will use the Scene runtime with an actual MCP sidecar:
 # task.toml
 [[environment.services]]
 name = "code-specialist"
-image = "benchflow/specialist:gpt-5.4-nano"
+image = "benchflow/specialist:<provider-model-id>"
 protocol = "mcp"
 ```
 

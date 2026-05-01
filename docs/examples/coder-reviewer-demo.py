@@ -8,12 +8,12 @@ Demonstrates:
 
 Requirements:
   - pip install benchflow
-  - GEMINI_API_KEY or DAYTONA_API_KEY set
+  - Agent credentials for the selected harness
   - A Harbor-format task directory (e.g. .ref/terminal-bench-2/regex-log)
 
 Usage:
-  python docs/examples/coder-reviewer-demo.py --task .ref/terminal-bench-2/regex-log
-  python docs/examples/coder-reviewer-demo.py --task .ref/terminal-bench-2/regex-log --env docker
+  BENCHFLOW_MODEL=<provider-model-id> python docs/examples/coder-reviewer-demo.py --task .ref/terminal-bench-2/regex-log
+  BENCHFLOW_MODEL=<provider-model-id> python docs/examples/coder-reviewer-demo.py --task .ref/terminal-bench-2/regex-log --env docker
 
 Terminology:
   - Turn:        One prompt → one ACP session (one role acts)
@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -57,9 +58,9 @@ def coder_reviewer_config(
     task_path: Path,
     env: str,
     coder_agent: str = "gemini",
-    coder_model: str = "gemini-3.1-flash-lite-preview",
+    coder_model: str = "",
     reviewer_agent: str = "gemini",
-    reviewer_model: str = "gemini-3.1-flash-lite-preview",
+    reviewer_model: str = "",
 ) -> TrialConfig:
     """Pattern 3: Coder + Reviewer — multi-round with outbox messaging.
 
@@ -142,9 +143,9 @@ async def run_single(task_path: Path, env: str, agent: str, model: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Coder-Reviewer demo")
     parser.add_argument("--task", type=Path, required=True, help="Path to task directory")
-    parser.add_argument("--env", default="daytona", choices=["daytona", "docker"])
+    parser.add_argument("--env", default="docker", choices=["daytona", "docker"])
     parser.add_argument("--agent", default="gemini")
-    parser.add_argument("--model", default="gemini-3.1-flash-lite-preview")
+    parser.add_argument("--model", default=os.environ.get("BENCHFLOW_MODEL"))
     parser.add_argument("--compare", action="store_true",
                         help="Run baseline and coder-reviewer side by side")
     args = parser.parse_args()
@@ -152,6 +153,8 @@ def main() -> None:
     if not args.task.exists():
         print(f"Task directory not found: {args.task}", file=sys.stderr)
         sys.exit(1)
+    if not args.model:
+        parser.error("provide --model or set BENCHFLOW_MODEL")
 
     if args.compare:
         asyncio.run(run_comparison(args.task, args.env, args.agent, args.model))

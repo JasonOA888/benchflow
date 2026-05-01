@@ -32,17 +32,19 @@ Run one task directory with one agent. This is the most direct command for
 single-task local, Daytona, or Modal checks.
 
 ```bash
-# Single task with Gemini on Daytona
+export BENCHFLOW_MODEL=<provider-model-id>
+
+# Single task, local sandbox
 bench run tasks/regex-log \
-  --agent gemini \
-  --model gemini-3.1-flash-lite-preview \
-  --backend daytona
+  --agent <agent-harness> \
+  --model "$BENCHFLOW_MODEL" \
+  --backend docker
 
 # Single task with mounted skills and the recommended skill nudge
 bench run tasks/pdf-fix \
-  --agent gemini \
-  --model gemini-3.1-flash-lite-preview \
-  --backend daytona \
+  --agent <agent-harness> \
+  --model "$BENCHFLOW_MODEL" \
+  --backend docker \
   --skills-dir tasks/pdf-fix/environment/skills \
   --ae BENCHFLOW_SKILL_NUDGE=name
 ```
@@ -81,10 +83,10 @@ bench eval create -f benchmarks/tb2-gemini-baseline.yaml
 # Inline
 bench eval create \
   -t .ref/terminal-bench-2 \
-  -a gemini \
-  -m gemini-3.1-flash-lite-preview \
-  -e daytona \
-  -c 64 \
+  -a <agent-harness> \
+  -m "$BENCHFLOW_MODEL" \
+  -e docker \
+  -c 4 \
   --sandbox-setup-timeout 300
 ```
 
@@ -120,8 +122,8 @@ Evaluate a skill against its evals.json test cases.
 ```bash
 bench skills eval skills/my-skill/ \
   -a gemini \
-  -m gemini-3.1-flash-lite-preview \
-  --env daytona
+  -m <provider-model-id> \
+  --env docker
 ```
 
 ---
@@ -171,12 +173,12 @@ bench train create \
 Create an environment from a task directory (spins up sandbox).
 
 ```bash
-bench environment create tasks/my-task --backend daytona
+bench environment create tasks/my-task --backend docker
 ```
 
 ### bench environment list
 
-List active Daytona sandboxes.
+List active sandboxes.
 
 ```bash
 bench environment list
@@ -190,11 +192,11 @@ bench environment list
 
 ```yaml
 tasks_dir: .ref/terminal-bench-2
-environment: daytona
-concurrency: 64
+environment: docker
+concurrency: 4
 sandbox_setup_timeout: 300
 agent: gemini
-model: gemini-3.1-flash-lite-preview
+model: <provider-model-id>
 skills_dir: shared-skills/
 agent_env:
   BENCHFLOW_SKILL_NUDGE: name
@@ -209,7 +211,7 @@ directly in Python.
 
 ```yaml
 task_dir: tasks/my-task
-environment: daytona
+environment: docker
 sandbox_setup_timeout: 300
 
 scenes:
@@ -217,7 +219,7 @@ scenes:
     roles:
       - name: creator
         agent: gemini
-        model: gemini-3.1-flash-lite-preview
+        model: <provider-model-id>
     turns:
       - role: creator
         prompt: "Analyze the task and write a skill document to /app/generated-skill.md"
@@ -226,7 +228,7 @@ scenes:
     roles:
       - name: solver
         agent: gemini
-        model: gemini-3.1-flash-lite-preview
+        model: <provider-model-id>
     turns:
       - role: solver
 ```

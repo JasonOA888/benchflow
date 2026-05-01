@@ -71,13 +71,13 @@ from benchflow.trial import TrialConfig, Scene, Role, Turn
 config = TrialConfig(
     task_path="tasks/my-task",
     scenes=[Scene(
-        roles=[Role("agent", "gemini", "gemini-3.1-flash-lite-preview")],
+        roles=[Role("agent", "gemini", "<provider-model-id>")],
         turns=[
             Turn("agent"),                                        # instruction.md
             Turn("agent", "Review your solution and fix any test failures."),
         ],
     )],
-    environment="daytona",
+    environment="docker",
 )
 result = await bf.run(config)
 ```
@@ -159,13 +159,13 @@ bench tasks check tasks/my-task/
 # Confirm oracle gets reward = 1.0
 bench run tasks/my-task/ --agent oracle --backend docker
 
-# Run a real agent
-bench run tasks/my-task/ --agent gemini --backend daytona
+# Run a real agent locally
+bench run tasks/my-task/ --agent <agent-harness> --backend docker
 
 # Run with task-local skills mounted
 bench run tasks/my-task/ \
-  --agent gemini \
-  --backend daytona \
+  --agent <agent-harness> \
+  --backend docker \
   --skills-dir tasks/my-task/environment/skills \
   --ae BENCHFLOW_SKILL_NUDGE=name
 ```

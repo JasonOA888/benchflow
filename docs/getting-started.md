@@ -76,23 +76,26 @@ If multiple credentials are set, benchflow / the agent CLI uses (high to low): c
 ## Run your first eval
 
 ```bash
-# Single task with Gemini
-GEMINI_API_KEY=... bench run .ref/terminal-bench-2/regex-log \
-  --agent gemini \
-  --model gemini-3.1-pro-preview \
+export BENCHFLOW_AGENT=<agent-harness>
+export BENCHFLOW_MODEL=<provider-model-id>
+
+# Single task, local sandbox
+bench run .ref/terminal-bench-2/regex-log \
+  --agent "$BENCHFLOW_AGENT" \
+  --model "$BENCHFLOW_MODEL" \
   --backend docker
 
-# Single task with skills mounted
-GEMINI_API_KEY=... bench run tasks/pdf-fix \
-  --agent gemini \
-  --model gemini-3.1-pro-preview \
-  --backend daytona \
+# Single task with skills mounted, local sandbox
+bench run tasks/pdf-fix \
+  --agent "$BENCHFLOW_AGENT" \
+  --model "$BENCHFLOW_MODEL" \
+  --backend docker \
   --skills-dir tasks/pdf-fix/environment/skills \
   --ae BENCHFLOW_SKILL_NUDGE=name
 
-# A whole batch with concurrency
-GEMINI_API_KEY=... bench eval create -t .ref/terminal-bench-2 -a gemini \
-    -m gemini-3.1-pro-preview -e daytona -c 32
+# A whole local batch with concurrency
+bench eval create -t .ref/terminal-bench-2 -a "$BENCHFLOW_AGENT" \
+    -m "$BENCHFLOW_MODEL" -e docker -c 4
 
 # List the registered agents
 bench agent list
@@ -120,7 +123,7 @@ from pathlib import Path
 
 config = TrialConfig(
     task_path=Path(".ref/terminal-bench-2/regex-log"),
-    scenes=[Scene.single(agent="gemini", model="gemini-3.1-pro-preview")],
+    scenes=[Scene.single(agent="gemini", model="<provider-model-id>")],
     environment="docker",
 )
 result = await bf.run(config)
